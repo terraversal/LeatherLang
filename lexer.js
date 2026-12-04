@@ -53,7 +53,7 @@ const TokenType = Object.freeze({
   SEMICOLON: "SEMICOLON",
   COLON: "COLON",
   INCREMENT: "INCREMENT",
-  DECREMET: "DECREMENT",
+  DECREMENT: "DECREMENT",
 
   GATE_AND: "GATE_AND",
   GATE_NAND: "GATE_NAND",
@@ -68,28 +68,20 @@ const TokenType = Object.freeze({
   EOF: "EOF",
 });
 
-const SymbolTokens = Object.freeze({
+const Tokens = Object.freeze({
   ";": TokenType.SEMICOLON,
   ":": TokenType.COLON,
   "++": TokenType.INCREMENT,
+  "--": TokenType.DECREMENT,
   "(": TokenType.PAREN_OPEN,
   ")": TokenType.PAREN_CLOSE,
   "\\": TokenType.STRING_START,
   "/": TokenType.STRING_END,
-});
-
-const DelimiterTokens = Object.freeze({
   "/-": TokenType.COMMENT_START,
   "-/": TokenType.COMMENT_END,
-});
-
-const LiteralTokens = Object.freeze({
   "true": TokenType.BOOL_TRUE,
   "false": TokenType.BOOL_FALSE,
   "null": TokenType.NULL_LIT,
-});
-
-const BracketTokens = Object.freeze({
   "[int]": TokenType.TYPE_INT,
   "[flt]": TokenType.TYPE_FLT,
   "[str]": TokenType.TYPE_STR,
@@ -117,9 +109,6 @@ const BracketTokens = Object.freeze({
   "[??]": TokenType.GATE_OR,
   "[!!]": TokenType.GATE_NOT,
   "[#?]": TokenType.GATE_XOR,
-});
-
-const KeywordTokens = Object.freeze({
   "mod": TokenType.KW_MOD,
   "write:": TokenType.KW_WRITE,
   "read": TokenType.KW_READ,
@@ -150,77 +139,61 @@ function integer(src) {
 
 function tokenize(srcCode) {
   const tokens = [];
-  const src = srcCode.split("");
+  const src = srcCode.split(" ");
+
+  let counter = 0;
+  let isString;
+  let isParen = false;
 
   while (src.length > 0) {
-    if (src[0] === ";") {
-      tokens.push(token(src.shift(), TokenType.SEMICOLON));
-    } else if (src[0] === ":") {
+    if (src[0] === "\\") {
+      tokens.push(token(src.shift(), TokenType.STRING_START));
+      isString = true;
+    } else if (src[0] === "/") {
+      tokens.push(token(src.shift(), TokenType.STRING_END));
+      isString = false;
+    } else if (src[0] === ";") {
+      if (!isString) {
+        tokens.push(token(src.shift(), TokenType.SEMICOLON));
+      } else {
+        tokens.push(token(src.shift(), TokenType.STR_LIT));
+        console.log("test");
+      }
+
+      isString = false;
+    } else if (src[0] === ":" && !isString) {
       tokens.push(token(src.shift(), TokenType.COLON));
-    } else if (src[0] === "[") {
-      const intExpected = ["[", "i", "n", "t", "]"];
-      const fltExpected = ["[", "f", "l", "t", "]"];
-      const strExpected = ["[", "s", "t", "r", "]"];
-      const tfnExpected = ["[", "t", "f", "n", "]"];
-      const anyExpected = ["[", "a", "n", "y", "]"];
-
-      if (intExpected.every((ch, idx) => src[idx] === ch)) {
-        src.splice(0, intExpected.length);
-        tokens.push(token(intExpected.join(""), TokenType.TYPE_INT));
-      } else if (fltExpected.every((ch, idx) => src[idx] === ch)) {
-        src.splice(0, fltExpected.length);
-        tokens.push(token(fltExpected.join(""), TokenType.TYPE_FLT));
-      } else if (strExpected.every((ch, idx) => src[idx] === ch)) {
-        src.splice(0, strExpected.length);
-        tokens.push(token(strExpected.join(""), TokenType.TYPE_STR));
-      } else if (tfnExpected.every((ch, idx) => src[idx] === ch)) {
-        src.splice(0, tfnExpected.length);
-        tokens.push(token(tfnExpected.join(""), TokenType.TYPE_TFN));
-      } else if (anyExpected.every((ch, idx) => src[idx] === ch)) {
-        src.splice(0, anyExpected.length);
-        tokens.push(token(anyExpected.join(""), TokenType.TYPE_ANY));
-      } else {
-        console.log("Unrecognized character found in source:", src[0]);
-        src.shift();
-      }
-    } else if (src[0 === "s"]) {
-      src.shift();
-
-      if (src[0 === "\\"]) {
-      }
-    } else {
-      if (integer(src[0])) {
-        let number = "";
-        while (src.length > 0 && integer(src[0])) {
-          number += src.shift();
-        }
-
-        tokens.push(token(number, TokenType.INT_LIT));
-      } else if (alphabetic(src[0])) {
-        let ident = "";
-        while (src.length > 0 && alphabetic(src[0])) {
-          ident += src.shift();
-        }
-
-        const reserved = KeywordTokens[ident];
-        if (reserved === undefined) {
-          tokens.push(token(ident, TokenType.IDENTIFIER));
-        } else {
-          tokens.push(token(ident, TokenType.IDENTIFIER));
-        }
-      } else if (skip(src[0])) {
-        src.shift();
-      } else {
-        console.log("Unrecognized character found in source:", src[0]);
-        src.shift();
-        return;
+      isString = false;
+    } else if (src[0] === "++" && !isString) {
+      tokens.push(token(src.shift(), TokenType.INCREMENT));
+      isString = false;
+    } else if (src[0] === "--" && !isString) {
+      tokens.push(token(src.shift(), TokenType.DECREMENT));
+      isString = false;
+    } else if (src[0] === ";" && !isString) {
+      tokens.push(token(src.shift(), TokenType.SEMICOLON));
+      isString = false;
+    } else if (src[0] === "(" && !isString) {
+      tokens.push(token(src.shift(), TokenType.PAREN_OPEN));
+      isString = false;
+      isParen = true;
+    } else if (src[0] === ")" && !isString) {
+      tokens.push(token(src.shift(), TokenType.PAREN_CLOSE));
+      isString = false;
+    } else if (alphabetic(src[0])) {
+      if (isString) {
+        tokens.push(token(src.shift(), TokenType.STR_LIT));
+      } else if (!isString) {
+        tokens.push(token(src.shift(), TokenType.IDENTIFIER));
       }
     }
   }
+
+  // join at the very end
 
   console.log(tokens);
   return tokens;
 }
 
-const source = "[int] integer 9; [flt] float 9; [str] integer 9;";
+const source = "\\ hello ; / ++ ;";
 tokenize(source);
