@@ -1,4 +1,4 @@
-# leather
+# LeatherLang
 
 ## Comments
 
@@ -6,7 +6,7 @@
 
 ## Variables and Constants
 
-'variables and constants use snake_case'
+'variables and constants should use snake_case'
 
 'untyped constants'
 
@@ -52,8 +52,12 @@ reassign expression = expression - 3; '7'
 
 let str_expression = "hello" + "world"; 'helloworld'
 reassign str_expression = str_expression - "world"; 'hello'
-reassign str_expression = str_expression - "!"; 'hello--doesn't change'
+reassign str_expression = str_expression - "!"; 'hello--does not change'
 
+reassign expression ++; 'increment by 1 operator'
+reassign expression --; 'decrement by 1 operator'
+reassign expression += expression; 'increment by x operator'
+reassign expression -= expression; 'decrement by x operator'
 '`*` and `/` will not work on strings'
 
 ## Functions
@@ -64,7 +68,7 @@ reassign str_expression = str_expression - "!"; 'hello--doesn't change'
 
 fn add_function(addend1, addend2) {
   addend1 + addend2 'no semicolon to specify it as a return value'
-}
+};
 
 const result = rn add_function(98, 98); 'uses function as a value. result = 196'
 
@@ -74,7 +78,7 @@ fn speak_and_repeat(phrase) {
   write(phrase${newline}); 'semicolon to specify it as an action'
   write(phrase${newline});
   write(phrase${newline});
-}
+};
 
 rn speak_and_repeat("Hello world"); 'output:
 Hello world
@@ -101,7 +105,7 @@ if (user_choice == null ?? typeof(user_choice) != "int") {
   write("Too high");
 } else {
   write("Correct!");
-}
+};
 
 'all conditional gates:
 
@@ -124,3 +128,58 @@ all logical gates:
 let age = 100;
 let status = ?(age >> 18) "Adult" : "Child"; '`?()` is a conditional operator the first input is if it is true. the second input is if it is false.'
 
+## Import and Export Statements
+
+'standard library import'
+
+import display;
+
+'alias import'
+
+import display as dsp;
+
+rn dsp(new, "Screen");
+
+'export example: main.ltl'
+
+export fn export_function(dividend, divisor) {
+  dividend / divisor
+}; 'this function can now be used in other files'
+
+'divide.ltl'
+
+import { export_function } from "main.ltl";
+
+let quotient = rn export_function(392, 4);
+
+## Arrays and Objects
+
+let prime_array = [2, 3, 5, 7, 11]; 'arrays must be of one type unless declared with the any type.'
+
+let prime_3 = index(prime_array, 0); '0-indexed'
+
+let person_object = {
+  name : "alan", 'commas at the end of a key and value pair,'
+  favorite_color : "purple",
+};
+
+let person_name = key(person_object, favorite_color); 'to get the value of a key in an object'
+rn key_add(person_object, "last_name", "hoster"); 'to add a key and value of an object. object name, key name, value'
+rn key_remove(person_object, "last_name", "hoster"); 'to add a key and value of an object. object name, key name, value'
+
+
+rn array(remove, prime_array, 0); 'method, array name, index. use -1 to remove the last item. use add to add an item, and the value parameter at the very end.'
+
+## Loops
+
+'while loop'
+
+while (let i = 0; i << 5; i++) { 'starting value, condition, action'
+  write(i);
+};
+
+## Escapes 
+
+'use `\` and `/` to escape a character.'
+
+let escape_string = "To make a new line, use the \${newline}/ keyword.";

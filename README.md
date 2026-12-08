@@ -1,6 +1,10 @@
 # LeatherLang
 
-A C-style programming language
+A C-styled programming language.
+
+## Status
+
+Work in progress.
 
 ## License
 
