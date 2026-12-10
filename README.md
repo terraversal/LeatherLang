@@ -1,6 +1,6 @@
 # LeatherLang
 
-A C-styled programming language.
+A JavaScript-styled programming language.
 
 ## Status
 
