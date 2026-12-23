@@ -17,7 +17,7 @@ const boolean_con = true; 'or `false`'
 
 'typed constants'
 
-const int typed_con = 98; 'or use `flt`, `boo`, `str`, or `any` to allow the type to be changed.' 
+const int typed_con = 98; 'or use `flt`, `boo`, `str`, or `any` to allow the type to be changed. To use the any type, `#AD` must be put at the top of the file to allow dynamic types.' 
 
 'typed variables'
 
@@ -160,12 +160,13 @@ let prime_3 = index(prime_array, 0); '0-indexed'
 
 let person_object = {
   name : "alan", 'commas at the end of a key and value pair,'
-  favorite_color : "purple",
+  favorite_color : "blue",
 };
 
-let person_name = key(person_object, favorite_color); 'to get the value of a key in an object'
+let person_name = key(person_object, "favorite_color"); 'to get the value of a key in an object'
 rn key_add(person_object, "last_name", "hoster"); 'to add a key and value of an object. object name, key name, value'
 rn key_remove(person_object, "last_name", "hoster"); 'to add a key and value of an object. object name, key name, value'
+rn key_change(person_object, "favorite_color", "purple"); 'to change the value of a key of an object. object name, key name, value'
 
 
 rn array(remove, prime_array, 0); 'method, array name, index. use -1 to remove the last item. use add to add an item, and the value parameter at the very end.'
@@ -183,3 +184,22 @@ while (let i = 0; i << 5; i++) { 'starting value, condition, action'
 'use `\` and `/` to escape a character.'
 
 let escape_string = "To make a new line, use the \${newline}/ keyword.";
+
+## Headers
+
+'memory can be managed depending on what is put at the top of the file. without a header, it will manage memory manually by default.'
+
+#GC -=- garbage collected
+#RC -=- reference counted
+#BC -=- borrow checked
+#MM -=- manually managed
+
+#SO -=- stack only (only if #MM is on)
+#HO -=- heap only (only if #MM is on)
+
+'exclude both headers if both regions are needed'
+
+'comments can also be double quotes, and strings single quotes if you prefer'
+
+#RQ -=- reverse quotes "now comments use double quotes"
+

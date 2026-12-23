@@ -4,7 +4,11 @@ A C-styled programming language.
 
 ## Status
 
-Work in progress.
+The lexer is theoretical. The parser is hypothetical. The compiler is to be.
+
+## Style
+
+* Statically typed (or dynamically if you want it to be)
 
 ## License
 
