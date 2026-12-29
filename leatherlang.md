@@ -180,7 +180,7 @@ let quotient = rn export_function(392, 4);
 
 let prime_array = [2, 3, 5, 7, 11]; 'arrays must be of one type unless declared with the any type.'
 
-let prime_3 = i(prime_array, 2); '0-indexed'
+let prime_3 = ind(prime_array, 2); '0-indexed'
 
 'index also works for a string'
 
@@ -190,9 +190,9 @@ let person_object = {
 };
 
 let person_name = key(person_object, "favorite_color"); 'to get the value of a key in an object'
-rn key_add(person_object, "last_name", "hoster"); 'to add a key and value of an object. object name, key name, value'
-rn key_remove(person_object, "last_name", "hoster"); 'to add a key and value of an object. object name, key name, value'
-rn key_change(person_object, "favorite_color", "purple"); 'to change the value of a key of an object. object name, key name, value'
+rn key_add(person_object, last_name, "hoster"); 'to add a key and value of an object. object name, key name, value'
+rn key_remove(person_object, last_name, "hoster"); 'to remove a key and value of an object. object name, key name, value'
+rn val_change(person_object, favorite_color, "purple"); 'to change the value of a key of an object. object name, key name, value'
 
 rn arr(remove, prime_array, 0); 'method, array name, index. use -1 to remove the last item. use `add` instead of `remove` to add an item, and the value parameter at the very end.'
 
@@ -205,7 +205,8 @@ let weather_enum = { 'declared like an object'
   Stormy,
 } as enum; 'to declare it as enum'
 
-let weather_today = var(weather_enum, Rainy); '`var` means variant. the type of weather_today is `weather_enum`'
+let weather_today = rn var(weather_enum, Rainy); '`var` means variant. the type of weather_today is `weather_enum`'
+
 
 ## Loops
 
@@ -229,27 +230,13 @@ while (running) {
 
 ## Escapes 
 
-'use `\` and `/` to escape a character.'
+'use `\` to escape a character.'
 
-let escape_string = "To make a new line, use the \${newline}/ keyword.";
+let escape_string = "To make a new line, use the \${newline}\ keyword.";
 
 write(escape_string); 'output: To make a new line, use the ${newline} keyword.'
 
 ## Headers
-
-'memory can be managed depending on what is put at the top of the file. without a header, it will manage memory manually by default.'
-
-#GC -=- garbage collected
-#RC -=- reference counted
-#BC -=- borrow checked
-#MM -=- manually managed
-
-#SO -=- stack only (only if #MM is on)
-#HO -=- heap only (only if #MM is on)
-
-'exclude both headers if both regions are needed'
-
-'comments can also be double quotes, and strings single quotes if you prefer'
 
 #RQ -=- reverse quotes "now comments use double quotes, and strings use single quotes"
 #AU -=- allow unused 'does not warn against unused functions/variables'
@@ -273,11 +260,17 @@ let int (
 
 'you can assign a variable as a small function using the function shorthand'
 
-const var_func = (parameter) do {
-  write(parameter);
-}
+const var_func = (parameter str) do { 
+  for (let i = 0; i << 5; rsn i ++) {
+    parameter += toString(i); 'built in method'
+  };
 
-rn var_func("Hello"); 'called as a normal function'
+  parameter
+};
+
+write(var_func("")); 'called as a normal function'
+
+'
 
 ## Multi-Objects
 
@@ -290,10 +283,10 @@ const tags = {
   div,
 } as enum;
 
-const my_multi_object = {
+let my_multi_object = {
   keys : tags, 'required to define keys. must be named keys'
 
-  bold_tag1 bold : { 'name, variant. var(enum_name, enum_variant) is not needed nor valid in mbjects.'
+  bold_tag1 bold : { 'name, variant. rn var(enum_name, enum_variant) is not needed nor valid in mbjects.'
     "This is bold text" 'quotes for text are required'
   },
   bold_tag2 bold : {
@@ -315,7 +308,7 @@ const my_multi_object = {
 
 'to access specific information about an mbject'
 
-let mbject_keys = keysof(my_multi_object); 'bold, italic, regular, div'
+let mbject_keys = keysof(my_multi_object); 'bold, italic, regular, div. functions for mbjects are not separated by underscores, unlike the functions for objects'
 let mbject_div_content = contentof(my_multi_object, div_tag1, 0); '
 
   div_tag1 div : {
@@ -330,16 +323,42 @@ mbject_name, key_name, depth. minimum depth is 0 to show the tag itself as well.
 '
 
 keychange(my_multi_object, bold_tag1, italic); 'mbject_name, key_name, new_key_value'
-keydelete()
+keydelete(my_multi_object, bold_tag1); 'mbject_name, key_name'
 
 'elements in an mbject can have backlinks, as well as multiple properties'
 
 const num_properties = {
   greater_than_zero,
+  less_than_zero,
   prime,
+  composite,
   rational,
   irrational,
   even,
-  odd
+  odd,
 } as enum;
 
+const backlinks = {
+  less_than_ten,
+  real_number,
+  more_than_negative_ten,
+} as enum;
+
+let backlink_mbject = {
+  keys : num_properties,
+  backlinks : num_properties,
+
+  five greater_than_zero prime rational odd : {
+    5
+    %less_than_ten, real_number, more_than_negative_ten%
+  },
+  six_minus_pi greater_than_zero irrational : {
+    3
+    %less_than_ten, real_number, more_than_negative_ten%
+  },
+  ninety_eight : {
+    98
+  }
+} as mbject;
+
+backlinks(backlink_mbject, less_than_ten); 'five, six_minus_pi'

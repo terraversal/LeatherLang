@@ -1,114 +1,208 @@
 package main
 
-import (
-	"fmt"
-	// "unicode"
-	// "unicode/utf8"
-)
-
 type TokenType uint8
 
 const (
-	TokenIllegal TokenType = iota
-	TokenEOF
-	TokenIndent
-	TokenWhitespace
+	ILLEGAL TokenType = iota
+	EOF
+	IDENTIFIER
+	INDENT
+	WHITESPACE
 
-	TokenNewline
-	TokenSemicolon
-	TokenAssign
+	NEWLINE
+	SEMICOLON
+	ASSIGN
+	COMMA
 
-	TokenString
-	TokenTemplateLitStart
-	TokenTemplateLitEnd
+	STRING
+	TEMPLATELITSTART
+	TEMPLATELITEND
 
-	TokenConst
-	TokenLet
-	TokenReassign
+	CONST
+	LET
+	REASSIGN
 
-	TokenInt
-	TokenFlt
-	TokenStr
-	TokenBool
-	TokenAny
+	INT
+	FLT
+	STR
+	BOOL
+	ANY
 
-	TokenFltLit
-	TokenIntLit
-	TokenStrLit
-	TokenBoolLit
-	TokenAnyLit
+	FLTLIT
+	INTLIT
+	STRLIT
+	BOOLLIT
+	ANYLIT
 
-	TokenWrite
-	TokenRead
+	WRITE
+	READ
 
-	TokenParenL // (
-	TokenParenR // )
-	TokenBrackL // [
-	TokenBrackR // ]
-	TokenBraceL // {
-	TokenBraceR // }
+	PARENL // (
+	PARENR // )
+	BRACKL // [
+	BRACKR // ]
+	BRACEL // {
+	BRACER // }
 
-	TokenAdd
-	TokenSub
-	TokenMul
-	TokenDiv
-	TokenIncrement
-	TokenDecrement
+	ADD
+	SUB
+	MUL
+	DIV
+	INCREMENT
+	DECREMENT
 
-	TokenEq
-	TokenNeq
-	TokenLess
-	TokenMore
-	TokenLessIn
-	TokenMoreIn
-	TokenVal
-	TokenNoVal
+	EQ
+	NEQ
+	LESS
+	MORE
+	LESSIN
+	MOREIN
+	VAL
+	NOVAL
 
-	TokenAnd
-	TokenOr
-	TokenNot
+	AND
+	OR
+	NOT
 
-	TokenCondOp // ?(
-	TokenColon
+	CONDOP // ?(
+	COLON
+	BANG // !
 
-	TokenFn
-	TokenRn
-	TokenReturn
-	TokenCaret
+	FN
+	RN
+	RETURN
+	CARET
 
-	TokenImport
-	TokenExport
+	IMPORT
+	EXPORT
+	AS
+	FROM
 
-	TokenIndex
-	TokenKey
-	TokenKeyAdd
-	TokenKeyRemove
-	TokenKeyChange
-	TokenArr
+	RQ
+	AU
+	AD
 
-	TokenAsEnum
+	INDEX
+	KEY
+	KEYADD
+	KEYREMOVE
+	KEYCHANGE
+	ARR
 
-	TokenFor
-	TokenWhile
+	ASENUM
+	ASMBJECT
+
+	FOR
+	WHILE
+
+	MKEYSOF
+	MCONTENTOF
+	MKEYCHANGE
+	MKEYDELETE
+
+	BACKLINKS
 )
 
 type Token struct {
-	Type  string
-	Value string
+	Type    TokenType
+	Literal string
+	Line    int
+	Column  int
 }
 
 type Lexer struct {
-	input   string
+	input   []byte
 	pos     int
 	readPos int
-	ch      rune
+	ch      byte
+	line    int
+	col     int
 }
 
-func tokenize() {
+var keywords = map[string]TokenType{
+	"let":        LET,
+	"const":      CONST,
+	"rsn":        REASSIGN,
+	"int":        INT,
+	"flt":        FLT,
+	"str":        STR,
+	"bool":       BOOL,
+	"any":        ANY,
+	"write":      WRITE,
+	"read":       READ,
+	"rn":         RN,
+	"fn":         FN,
+	"return":     RETURN,
+	"import":     IMPORT,
+	"export":     EXPORT,
+	"as":         AS,
+	"from":       FROM,
+	"#RQ":        RQ,
+	"#AU":        AU,
+	"#AD":        AD,
+	"ind":        INDEX,
+	"key":        KEY,
+	"key_add":    KEYADD,
+	"key_remove": KEYREMOVE,
+	"key_change": KEYCHANGE,
+	"arr":        ARR,
+	"as enum":    ASENUM,
+	"as mbject":  ASMBJECT,
+	"for":        FOR,
+	"while":      WHILE,
+	"keysof":     MKEYSOF,
+	"contentof":  MCONTENTOF,
+	"keychange":  MKEYCHANGE,
+	"keydelete":  MKEYDELETE,
+
+	"backlings": BACKLINKS,
+}
+
+func New(input []byte) *Lexer {
+	l := &Lexer{
+		input: input,
+		line:  1,
+		col:   0,
+	}
+	l.readChar()
+	return l
+}
+
+func (l *Lexer) readChar() {
+	if l.readPos >= len(l.input) {
+		l.ch = 0
+	} else {
+		l.ch = l.input[l.readPos]
+	}
+	l.pos = l.readPos
+	l.readPos++
+
+	if l.ch == '\n' {
+		l.line++
+		l.col = 0
+	} else {
+		l.col++
+	}
+}
+
+func (l *Lexer) peekChar() byte {
+	if l.readPos >= len(l.input) {
+		return 0
+	}
+	return l.input[l.readPos]
+}
+
+func LookupIdent(ident string) TokenType {
+	if tok, ok := keywords[ident]; ok {
+		return tok
+	}
+	return IDENTIFIER
+}
+
+func tokenize(srcCode string) {
 
 }
 
 func main() {
-	srcCode := "const number_con = 98;"
-	fmt.Println(srcCode)
+	tokenize("let identifier = zero")
 }
